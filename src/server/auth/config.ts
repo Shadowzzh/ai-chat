@@ -1,7 +1,8 @@
 import { DrizzleAdapter } from "@auth/drizzle-adapter";
 import type { DefaultSession, NextAuthConfig } from "next-auth";
-import DiscordProvider from "next-auth/providers/discord";
+import GithubProvider from "next-auth/providers/github";
 
+import { env } from "@/env";
 import { db } from "@/server/db";
 import {
 	accounts,
@@ -37,8 +38,12 @@ declare module "next-auth" {
  * @see https://next-auth.js.org/configuration/options
  */
 export const authConfig = {
+	trustHost: true, // 关键，确保 NextAuth 知道当前 host 是可信的
 	providers: [
-		DiscordProvider,
+		GithubProvider({
+			clientId: env.GITHUB_ID,
+			clientSecret: env.GITHUB_SECRET,
+		}),
 		/**
 		 * ...add more providers here.
 		 *

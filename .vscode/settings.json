@@ -29,5 +29,8 @@
 		"quickfix.biome": "explicit",
 		// 使用 Biome 自动整理导入语句
 		"source.organizeImports.biome": "explicit"
+	},
+	"[typescriptreact]": {
+		"editor.defaultFormatter": "biomejs.biome"
 	}
 }

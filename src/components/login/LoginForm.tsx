@@ -51,7 +51,7 @@ export function LoginForm({
 								<Button
 									variant="outline"
 									className="w-full"
-									onClick={() => signIn("github")}
+									onClick={() => signIn("github", { callbackUrl: "/" })}
 									type="button"
 								>
 									<Github />

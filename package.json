@@ -13,9 +13,9 @@
 		"db:migrate": "drizzle-kit migrate",
 		"db:push": "drizzle-kit push",
 		"db:studio": "drizzle-kit studio",
-		"dev": "next dev --turbo",
+		"dev": "next dev --turbo --port 5177",
 		"preview": "next build && next start",
-		"start": "next start",
+		"start": "NODE_OPTIONS='--dns-result-order=ipv4first' next start",
 		"typecheck": "tsc --noEmit",
 		"lint": "pnpm typecheck && pnpm check:write",
 		"format": "biome format . --write"
