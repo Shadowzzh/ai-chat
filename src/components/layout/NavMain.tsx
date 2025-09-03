@@ -1,7 +1,3 @@
-"use client";
-
-import { CirclePlus, type LucideIcon, Mail } from "lucide-react";
-
 import { Button } from "@/components/ui/button";
 import {
 	SidebarGroup,
@@ -11,15 +7,44 @@ import {
 	SidebarMenuItem,
 } from "@/components/ui/sidebar";
 
-export function NavMain({
-	items,
-}: {
-	items: {
-		title: string;
-		url: string;
-		icon?: LucideIcon;
-	}[];
-}) {
+import {
+	BarChart3,
+	CirclePlus,
+	Folder,
+	LayoutDashboard,
+	List,
+	Mail,
+	Users,
+} from "lucide-react";
+
+const navMain = [
+	{
+		title: "仪表板",
+		url: "#",
+		icon: LayoutDashboard,
+	},
+	{
+		title: "生命周期",
+		url: "#",
+		icon: List,
+	},
+	{
+		title: "分析",
+		url: "#",
+		icon: BarChart3,
+	},
+	{
+		title: "项目",
+		url: "#",
+		icon: Folder,
+	},
+	{
+		title: "团队",
+		url: "#",
+		icon: Users,
+	},
+];
+export function NavMain() {
 	return (
 		<SidebarGroup>
 			<SidebarGroupContent className="flex flex-col gap-2">
@@ -43,7 +68,7 @@ export function NavMain({
 					</SidebarMenuItem>
 				</SidebarMenu>
 				<SidebarMenu>
-					{items.map((item) => (
+					{navMain.map((item) => (
 						<SidebarMenuItem key={item.title}>
 							<SidebarMenuButton tooltip={item.title}>
 								{item.icon && <item.icon />}

@@ -1,6 +1,4 @@
-"use client";
-
-import type { LucideIcon } from "lucide-react";
+import { HelpCircle, Search, Settings } from "lucide-react";
 import type * as React from "react";
 
 import {
@@ -11,16 +9,27 @@ import {
 	SidebarMenuItem,
 } from "@/components/ui/sidebar";
 
+const items = [
+	{
+		title: "设置",
+		url: "#",
+		icon: Settings,
+	},
+	{
+		title: "获取帮助",
+		url: "#",
+		icon: HelpCircle,
+	},
+	{
+		title: "搜索",
+		url: "#",
+		icon: Search,
+	},
+];
+
 export function NavSecondary({
-	items,
 	...props
-}: {
-	items: {
-		title: string;
-		url: string;
-		icon: LucideIcon;
-	}[];
-} & React.ComponentPropsWithoutRef<typeof SidebarGroup>) {
+}: React.ComponentPropsWithoutRef<typeof SidebarGroup>) {
 	return (
 		<SidebarGroup {...props}>
 			<SidebarGroupContent>
