@@ -1,6 +1,7 @@
 import { DrizzleAdapter } from "@auth/drizzle-adapter";
 import type { DefaultSession, NextAuthConfig } from "next-auth";
 import GithubProvider from "next-auth/providers/github";
+import Nodemailer from "next-auth/providers/nodemailer";
 
 import { env } from "@/env";
 import { db } from "@/server/db";
@@ -10,6 +11,7 @@ import {
 	users,
 	verificationTokens,
 } from "@/server/db/schema";
+import { createTransport } from "nodemailer";
 
 /**
  * Module augmentation for `next-auth` types. Allows us to add custom properties to the `session`
@@ -32,6 +34,8 @@ declare module "next-auth" {
 	// }
 }
 
+// const agent = new SocksProxyAgent("socks5://127.0.0.1:49402");
+
 /**
  * Options for NextAuth.js used to configure adapters, providers, callbacks, etc.
  *
@@ -43,6 +47,27 @@ export const authConfig = {
 		GithubProvider({
 			clientId: env.GITHUB_ID,
 			clientSecret: env.GITHUB_SECRET,
+		}),
+		Nodemailer({
+			server: {
+				host: env.EMAIL_SERVER_HOST,
+				port: env.EMAIL_SERVER_PORT,
+				secure: true, // 465 端口用 SSL
+				auth: {
+					user: env.EMAIL_SERVER_USER,
+					pass: env.EMAIL_SERVER_PASSWORD,
+				},
+			},
+			from: env.EMAIL_FROM,
+			async sendVerificationRequest({ identifier, url, provider }) {
+				const transport = createTransport(provider.server);
+				await transport.sendMail({
+					to: identifier,
+					from: provider.from,
+					subject: "登录链接 - AI Chat Next",
+					html: `<p>点击以下链接登录：</p><p><a href="${url}">${url}</a></p>`,
+				});
+			},
 		}),
 		/**
 		 * ...add more providers here.

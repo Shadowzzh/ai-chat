@@ -1,19 +1,23 @@
+import Logo from "@/assets/logo.svg";
 import { LoginForm } from "@/components/login/LoginForm";
-import { GalleryVerticalEnd } from "lucide-react";
+import { cn } from "@/lib/utils";
+import Image from "next/image";
 import Link from "next/link";
 
 export default function LoginPage() {
 	return (
-		<div className="flex min-h-svh flex-col items-center justify-center gap-6 bg-muted p-6 md:p-10">
+		<div className="flex min-h-svh flex-col items-center justify-center gap-6 p-6 md:p-10">
 			<div className="flex w-full max-w-sm flex-col gap-6">
 				<Link
 					href="#"
 					className="flex items-center gap-2 self-center font-medium"
 				>
-					<div className="flex size-6 items-center justify-center rounded-md bg-primary text-primary-foreground">
-						<GalleryVerticalEnd className="size-4" />
-					</div>
-					{process.env.NEXT_PUBLIC_WEBSITE_NAME}
+					<Image
+						className={cn("w-14", "object-contain")}
+						src={Logo}
+						alt="logo"
+					/>
+					{/* {process.env.NEXT_PUBLIC_WEBSITE_NAME} */}
 				</Link>
 				<LoginForm />
 			</div>
