@@ -1,13 +1,14 @@
 "use client";
 
-import { Github } from "lucide-react";
-
+import { PopupAuthButton } from "@/components/auth/PopupAuthButton";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
+import { Github, Loader2Icon } from "lucide-react";
 import { signIn } from "next-auth/react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 export function LoginForm({
@@ -16,20 +17,34 @@ export function LoginForm({
 }: React.ComponentProps<"div">) {
 	const [isRegister, setIsRegister] = useState(false);
 	const [email, setEmail] = useState("");
-	const [password, setPassword] = useState("");
+	const router = useRouter();
+
+	const [isEmailLoading, setIsEmailLoading] = useState(false);
+	const [emailSent, setEmailSent] = useState(false);
+
+	const disabled = isEmailLoading;
 
 	const handleSubmit = async (e: React.FormEvent) => {
 		e.preventDefault();
 		if (!email) return;
 
-		await signIn("nodemailer", { email, callbackUrl: "/" });
-		console.log("🚀 ~ handleSubmit ~ email:", email);
+		setIsEmailLoading(true);
+		try {
+			const result = await signIn("resend", {
+				email,
+				callbackUrl: "/",
+				redirect: false,
+			});
 
-		if (isRegister) {
-			// 处理邮箱注册逻辑
-			// 调用你的注册 API
-		} else {
-			// 处理登录逻辑
+			if (result?.ok) {
+				setEmailSent(true);
+			} else {
+				console.error("邮箱登录失败:", result?.error);
+			}
+		} catch (error) {
+			console.error("邮箱登录错误:", error);
+		} finally {
+			setIsEmailLoading(false);
 		}
 	};
 
@@ -39,12 +54,6 @@ export function LoginForm({
 				<div className="flex flex-col gap-6">
 					<div className="flex flex-col items-center gap-2">
 						<h1 className="font-bold text-xl">欢迎回来</h1>
-						<div className="text-center text-sm">
-							还没有账户？
-							<Link href="#" className="underline underline-offset-4">
-								注册
-							</Link>
-						</div>
 					</div>
 					<div className="flex flex-col gap-6">
 						<div className="grid gap-3">
@@ -59,12 +68,14 @@ export function LoginForm({
 								required
 							/>
 						</div>
+
 						<Button
-							disabled={!email}
+							disabled={!email || isEmailLoading}
 							type="submit"
 							className="w-full"
 							onClick={handleSubmit}
 						>
+							{isEmailLoading && <Loader2Icon className="animate-spin" />}
 							登录
 						</Button>
 					</div>
@@ -74,15 +85,19 @@ export function LoginForm({
 						</span>
 					</div>
 					<div className="grid gap-4 sm:grid-cols-1">
-						<Button
-							variant="outline"
-							type="button"
+						<PopupAuthButton
+							provider="github"
 							className="w-full"
-							onClick={() => signIn("github", { callbackUrl: "/" })}
+							btnProps={{
+								disabled,
+							}}
+							onSuccess={() => {
+								router.push("/");
+							}}
 						>
 							<Github />
 							Github 登录
-						</Button>
+						</PopupAuthButton>
 					</div>
 				</div>
 			</form>

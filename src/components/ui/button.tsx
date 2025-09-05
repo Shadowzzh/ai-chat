@@ -39,6 +39,7 @@ function Button({
 	className,
 	variant,
 	size,
+	disabled,
 	asChild = false,
 	...props
 }: React.ComponentProps<"button"> &
@@ -50,7 +51,17 @@ function Button({
 	return (
 		<Comp
 			data-slot="button"
-			className={cn(buttonVariants({ variant, size, className }))}
+			className={cn(
+				buttonVariants({
+					variant,
+					size,
+					className,
+				}),
+				{
+					"cursor-not-allowed": disabled,
+					"opacity-80": disabled,
+				},
+			)}
 			{...props}
 		/>
 	);

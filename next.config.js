@@ -10,7 +10,7 @@ setGlobalDispatcher(envHttpProxyAgent);
 
 /** @type {import("next").NextConfig} */
 const config = {
-	allowedDevOrigins: env.ALLOWED_DEV_ORIGINS || [],
+	allowedDevOrigins: env.ALLOWED_DEV_ORIGINS,
 };
 
 export default config;

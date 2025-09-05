@@ -2,6 +2,7 @@ import { DrizzleAdapter } from "@auth/drizzle-adapter";
 import type { DefaultSession, NextAuthConfig } from "next-auth";
 import GithubProvider from "next-auth/providers/github";
 import Nodemailer from "next-auth/providers/nodemailer";
+import Resend from "next-auth/providers/resend";
 
 import { env } from "@/env";
 import { db } from "@/server/db";
@@ -35,7 +36,6 @@ declare module "next-auth" {
 }
 
 // const agent = new SocksProxyAgent("socks5://127.0.0.1:49402");
-
 /**
  * Options for NextAuth.js used to configure adapters, providers, callbacks, etc.
  *
@@ -43,16 +43,36 @@ declare module "next-auth" {
  */
 export const authConfig = {
 	trustHost: true, // 关键，确保 NextAuth 知道当前 host 是可信的
+	session: {
+		strategy: "database",
+		maxAge: 90 * 24 * 60 * 60, // 3个月 (90天)
+		updateAge: 30 * 24 * 60 * 60, // 1个月 (30天)
+	},
 	providers: [
 		GithubProvider({
 			clientId: env.GITHUB_ID,
 			clientSecret: env.GITHUB_SECRET,
 		}),
+		Resend({
+			apiKey: env.AUTH_RESEND_KEY,
+			from: env.EMAIL_FROM,
+		}),
 		Nodemailer({
 			server: {
+				pool: true,
+				maxConnections: 1,
+				maxMessages: 100,
+				rateDelta: 20000,
+				rateLimit: 5,
+
+				connectionTimeout: 10 * 1000,
+				greetingTimeout: 5000,
+				socketTimeout: 10000,
+
 				host: env.EMAIL_SERVER_HOST,
 				port: env.EMAIL_SERVER_PORT,
-				secure: true, // 465 端口用 SSL
+				secure: env.EMAIL_SERVER_SECURE,
+
 				auth: {
 					user: env.EMAIL_SERVER_USER,
 					pass: env.EMAIL_SERVER_PASSWORD,

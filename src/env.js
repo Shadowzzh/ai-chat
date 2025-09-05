@@ -12,7 +12,10 @@ export const env = createEnv({
 				? z.string()
 				: z.string().optional(),
 		DATABASE_URL: z.string().url(),
-		ALLOWED_DEV_ORIGINS: z.string().transform((str) => JSON.parse(str)),
+		ALLOWED_DEV_ORIGINS: z
+			.string()
+			.transform((str) => JSON.parse(str))
+			.optional(),
 		NODE_ENV: z
 			.enum(["development", "test", "production"])
 			.default("development"),
@@ -22,8 +25,11 @@ export const env = createEnv({
 		EMAIL_SERVER_HOST: z.string(),
 		EMAIL_SERVER_PORT: z.string().transform(Number),
 		EMAIL_SERVER_USER: z.string(),
+		EMAIL_SERVER_SECURE: z.string().transform((str) => str === "true"),
 		EMAIL_SERVER_PASSWORD: z.string(),
 		EMAIL_FROM: z.string().email(),
+
+		AUTH_RESEND_KEY: z.string(),
 	},
 
 	/**
@@ -53,8 +59,11 @@ export const env = createEnv({
 		EMAIL_SERVER_HOST: process.env.EMAIL_SERVER_HOST,
 		EMAIL_SERVER_PORT: process.env.EMAIL_SERVER_PORT,
 		EMAIL_SERVER_USER: process.env.EMAIL_SERVER_USER,
+		EMAIL_SERVER_SECURE: process.env.EMAIL_SERVER_SECURE,
 		EMAIL_SERVER_PASSWORD: process.env.EMAIL_SERVER_PASSWORD,
 		EMAIL_FROM: process.env.EMAIL_FROM,
+
+		AUTH_RESEND_KEY: process.env.AUTH_RESEND_KEY,
 	},
 	/**
 	 * Run `build` or `dev` with `SKIP_ENV_VALIDATION` to skip env validation. This is especially
