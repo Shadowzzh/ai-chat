@@ -19,6 +19,7 @@ export default function LoginPage() {
 					/>
 					{/* {process.env.NEXT_PUBLIC_WEBSITE_NAME} */}
 				</Link>
+
 				<LoginForm />
 			</div>
 		</div>

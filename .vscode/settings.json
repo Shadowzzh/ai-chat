@@ -33,5 +33,5 @@
 	"[typescriptreact]": {
 		"editor.defaultFormatter": "biomejs.biome"
 	},
-	"cSpell.words": ["NEXTAUTH"]
+	"cSpell.words": ["NEXTAUTH", "Passwordless"]
 }
