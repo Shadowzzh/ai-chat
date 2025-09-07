@@ -1,4 +1,5 @@
 import "@/styles/globals.css";
+import { Toaster } from "@/components/ui/sonner";
 
 import type { Metadata } from "next";
 import { SessionProvider } from "next-auth/react";
@@ -27,6 +28,7 @@ export default function RootLayout({
 				<SessionProvider>
 					<TRPCReactProvider>{children}</TRPCReactProvider>
 				</SessionProvider>
+				<Toaster />
 			</body>
 		</html>
 	);

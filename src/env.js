@@ -39,6 +39,9 @@ export const env = createEnv({
 	 */
 	client: {
 		NEXT_PUBLIC_WEBSITE_NAME: z.string(),
+		NEXT_PUBLIC_NODE_ENV: z
+			.enum(["development", "test", "production"])
+			.default("development"),
 		// NEXT_PUBLIC_CLIENTVAR: z.string(),
 	},
 
@@ -52,6 +55,7 @@ export const env = createEnv({
 		DATABASE_URL: process.env.DATABASE_URL,
 		NODE_ENV: process.env.NODE_ENV,
 		NEXT_PUBLIC_WEBSITE_NAME: process.env.NEXT_PUBLIC_WEBSITE_NAME,
+		NEXT_PUBLIC_NODE_ENV: process.env.NODE_ENV,
 
 		GITHUB_ID: process.env.GITHUB_ID,
 		GITHUB_SECRET: process.env.GITHUB_SECRET,

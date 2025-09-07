@@ -28,6 +28,8 @@ export function PopupAuthButton({
 	const { handlePopupAuth } = usePopupAuth();
 
 	const handleLogin = () => {
+		if (isLoading || btnProps?.disabled) return;
+
 		setIsLoading(true);
 
 		handlePopupAuth(

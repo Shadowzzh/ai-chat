@@ -5,39 +5,54 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
+import { validateEmail, validatePassword } from "@/lib/validation";
+import { useLogin } from "@/stores/auth/useLogin";
 import { Github, Loader2Icon } from "lucide-react";
 import { signIn } from "next-auth/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { toast } from "sonner";
 
 export function LoginWithPassword({
 	className,
 	...props
 }: React.ComponentProps<"div">) {
 	{
-		const [isRegister, setIsRegister] = useState(false);
 		const [email, setEmail] = useState("");
-		const router = useRouter();
+		const [password, setPassword] = useState("");
 
-		const [isEmailLoading, setIsEmailLoading] = useState(false);
-		const [emailSent, setEmailSent] = useState(false);
+		const { login, isLoading } = useLogin({
+			successMessage: "登录成功！",
+			errorMessage: "登录失败，请检查邮箱和密码",
+		});
 
-		const disabled = isEmailLoading;
+		const isEmailValid = validateEmail(email).isValid;
+		const isPasswordValid = validatePassword(password).isValid;
+
+		const canSubmit = Boolean(!isLoading && isEmailValid && isPasswordValid);
+
+		const handleSubmit = async (e: React.FormEvent) => {
+			e.preventDefault();
+			if (!canSubmit) return;
+
+			const result = await login("password", { email, password });
+
+			if (result.success) {
+				toast.success("登录成功");
+			} else {
+				if (result.error === "CredentialsSignin") {
+					toast.error("邮箱或密码错误");
+				} else {
+					toast.error("登录失败");
+				}
+			}
+		};
 
 		return (
 			<div className={cn("flex flex-col gap-6", className)} {...props}>
 				<form>
 					<div className="flex flex-col gap-6">
-						<div className="flex flex-col items-center gap-2">
-							<h1 className="font-bold text-xl">欢迎回来</h1>
-							<div className="text-center text-primary/50 text-sm">
-								还没有账户？
-								<Link href="#" className="underline underline-offset-4">
-									注册
-								</Link>
-							</div>
-						</div>
 						<div className="flex flex-col gap-6">
 							<div className="grid gap-3">
 								<Label htmlFor="email">邮箱</Label>
@@ -45,8 +60,13 @@ export function LoginWithPassword({
 									id="email"
 									type="email"
 									placeholder="m@example.com"
+									disabled={isLoading}
 									value={email}
-									onChange={(e) => setEmail(e.target.value)}
+									maxLength={50}
+									onChange={(e) => {
+										const newEmail = e.target.value;
+										setEmail(newEmail);
+									}}
 									autoComplete="email"
 									required
 								/>
@@ -58,19 +78,25 @@ export function LoginWithPassword({
 									id="password"
 									type="password"
 									placeholder="密码"
-									value={email}
-									onChange={(e) => setEmail(e.target.value)}
+									disabled={isLoading}
+									value={password}
+									maxLength={20}
+									onChange={(e) => {
+										const newPassword = e.target.value;
+										setPassword(newPassword);
+									}}
 									autoComplete="email"
 									required
 								/>
 							</div>
 
 							<Button
-								disabled={!email || isEmailLoading}
+								disabled={canSubmit === false}
 								type="submit"
 								className="w-full"
+								onClick={handleSubmit}
 							>
-								{isEmailLoading && <Loader2Icon className="animate-spin" />}
+								{isLoading && <Loader2Icon className="animate-spin" />}
 								登录
 							</Button>
 						</div>
@@ -82,68 +108,19 @@ export function LoginWithPassword({
 }
 
 export function LoginPasswordless() {
-	const [isEmailLoading, setIsEmailLoading] = useState(false);
-	const [email, setEmail] = useState("");
-
 	const router = useRouter();
 
-	const disabled = false;
-
-	const handleSubmit = async (e: React.FormEvent) => {
-		e.preventDefault();
-		if (!email) return;
-
-		setIsEmailLoading(true);
-		try {
-			// await new Promise((r) => setTimeout(r, 3000));
-			const result = await signIn("resend", {
-				email,
-				callbackUrl: "/",
-				redirect: false,
-			});
-
-			if (result?.ok) {
-			} else {
-				console.error("邮箱登录失败:", result?.error);
-			}
-		} catch (error) {
-			console.error("邮箱登录错误:", error);
-		} finally {
-			setIsEmailLoading(false);
-		}
-	};
+	const { isLoading } = useLogin({});
 
 	return (
 		<div className={cn("flex flex-col gap-6")}>
 			<form className="flex flex-col gap-6">
-				<div className="flex w-full max-w-sm items-center gap-2">
-					<Input
-						id="email"
-						type="email"
-						placeholder="邮箱地址"
-						value={email}
-						onChange={(e) => setEmail(e.target.value)}
-						autoComplete="email"
-						required
-					/>
-
-					<Button
-						variant="outline"
-						disabled={!email || isEmailLoading}
-						type="submit"
-						onClick={handleSubmit}
-					>
-						{isEmailLoading && <Loader2Icon className="animate-spin" />}
-						发送
-					</Button>
-				</div>
-
 				<div className="">
 					<PopupAuthButton
 						provider="github"
 						className="w-full"
 						btnProps={{
-							disabled,
+							disabled: isLoading,
 						}}
 						onSuccess={() => {
 							router.push("/");
@@ -158,9 +135,108 @@ export function LoginPasswordless() {
 	);
 }
 
+export function RegisterForm() {
+	const [email, setEmail] = useState("");
+	const [loading, setLoading] = useState(false);
+
+	const handleSubmit = async (e: React.FormEvent) => {
+		e.preventDefault();
+		if (!email) return;
+
+		setLoading(true);
+		try {
+			const result = await signIn("resend", {
+				email,
+				callbackUrl: "/",
+				redirect: false,
+			});
+
+			if (result?.ok) {
+			} else {
+				console.error("邮箱登录失败:", result?.error);
+			}
+			toast.success("已发送验证链接，请注意查收邮箱");
+		} catch (error) {
+			console.error("邮箱登录错误:", error);
+		} finally {
+			setLoading(false);
+		}
+	};
+
+	return (
+		<div className={cn("flex flex-col gap-6")}>
+			<form className="flex flex-col gap-6">
+				<div className="grid gap-3">
+					<Label htmlFor="email">邮箱</Label>
+					<Input
+						id="email"
+						type="email"
+						placeholder="m@example.com"
+						value={email}
+						onChange={(e) => setEmail(e.target.value)}
+						autoComplete="email"
+						required
+					/>
+				</div>
+
+				<Button
+					disabled={!email || loading}
+					type="submit"
+					className="w-full"
+					onClick={handleSubmit}
+				>
+					{loading && <Loader2Icon className="animate-spin" />}
+					发送验证
+				</Button>
+			</form>
+		</div>
+	);
+}
+
 export function LoginForm({ className }: React.ComponentProps<"div">) {
+	const [isRegister, setIsRegister] = useState(false);
+	const { isLoading } = useLogin({});
+
+	if (isRegister) {
+		return (
+			<>
+				<div className="flex flex-col items-center gap-2">
+					<h1 className={cn("font-bold text-xl")}>欢迎注册 🎉</h1>
+					<div className="text-center text-primary/50 text-sm">
+						已有账户？
+						<Button
+							size={"sm"}
+							variant="link"
+							className="cursor-pointer"
+							disabled={isLoading}
+							onClick={() => isLoading === false && setIsRegister(!isRegister)}
+						>
+							去登录
+						</Button>
+					</div>
+				</div>
+				<RegisterForm />
+			</>
+		);
+	}
+
 	return (
 		<>
+			<div className="flex flex-col items-center gap-2">
+				<h1 className="font-bold text-xl">欢迎回来 🎉</h1>
+				<div className="text-center text-primary/50 text-sm">
+					还没有账户？
+					<Button
+						size={"sm"}
+						variant="link"
+						className="cursor-pointer"
+						disabled={isLoading}
+						onClick={() => isLoading === false && setIsRegister(!isRegister)}
+					>
+						来注册
+					</Button>
+				</div>
+			</div>
 			<LoginWithPassword />
 
 			<div className="relative text-center text-sm after:absolute after:inset-0 after:top-1/2 after:z-0 after:flex after:items-center after:border-border after:border-t">

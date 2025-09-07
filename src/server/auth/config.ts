@@ -1,5 +1,6 @@
 import { DrizzleAdapter } from "@auth/drizzle-adapter";
 import type { DefaultSession, NextAuthConfig } from "next-auth";
+import CredentialsProvider from "next-auth/providers/credentials";
 import GithubProvider from "next-auth/providers/github";
 import Nodemailer from "next-auth/providers/nodemailer";
 import Resend from "next-auth/providers/resend";
@@ -12,6 +13,7 @@ import {
 	users,
 	verificationTokens,
 } from "@/server/db/schema";
+import bcrypt from "bcryptjs";
 import { createTransport } from "nodemailer";
 
 /**
@@ -44,7 +46,7 @@ declare module "next-auth" {
 export const authConfig = {
 	trustHost: true, // 关键，确保 NextAuth 知道当前 host 是可信的
 	session: {
-		strategy: "database",
+		strategy: "jwt", // 使用 JWT 策略以支持 Credentials provider
 		maxAge: 90 * 24 * 60 * 60, // 3个月 (90天)
 		updateAge: 30 * 24 * 60 * 60, // 1个月 (30天)
 	},
@@ -57,38 +59,77 @@ export const authConfig = {
 			apiKey: env.AUTH_RESEND_KEY,
 			from: env.EMAIL_FROM,
 		}),
-		Nodemailer({
-			server: {
-				pool: true,
-				maxConnections: 1,
-				maxMessages: 100,
-				rateDelta: 20000,
-				rateLimit: 5,
-
-				connectionTimeout: 10 * 1000,
-				greetingTimeout: 5000,
-				socketTimeout: 10000,
-
-				host: env.EMAIL_SERVER_HOST,
-				port: env.EMAIL_SERVER_PORT,
-				secure: env.EMAIL_SERVER_SECURE,
-
-				auth: {
-					user: env.EMAIL_SERVER_USER,
-					pass: env.EMAIL_SERVER_PASSWORD,
-				},
+		CredentialsProvider({
+			name: "credentials",
+			credentials: {
+				email: { label: "邮箱", type: "email" },
+				password: { label: "密码", type: "password" },
 			},
-			from: env.EMAIL_FROM,
-			async sendVerificationRequest({ identifier, url, provider }) {
-				const transport = createTransport(provider.server);
-				await transport.sendMail({
-					to: identifier,
-					from: provider.from,
-					subject: "登录链接 - AI Chat Next",
-					html: `<p>点击以下链接登录：</p><p><a href="${url}">${url}</a></p>`,
+			async authorize(credentials) {
+				if (!credentials?.email || !credentials?.password) {
+					return null;
+				}
+
+				const user = await db.query.users.findFirst({
+					where: (users, { eq }) =>
+						eq(users.email, credentials.email as string),
 				});
+				console.log("🚀 ~ authorize ~ user:", user);
+
+				if (!user || !user.password) {
+					return null;
+				}
+
+				// 使用 bcrypt 比较明文密码与数据库中的哈希密码
+				const isPasswordValid = await bcrypt.compare(
+					credentials.password as string,
+					user.password,
+				);
+
+				if (!isPasswordValid) {
+					return null;
+				}
+
+				return {
+					id: user.id,
+					email: user.email,
+					name: user.name,
+					image: user.image,
+				};
 			},
 		}),
+		// Nodemailer({
+		// 	server: {
+		// 		pool: true,
+		// 		maxConnections: 1,
+		// 		maxMessages: 100,
+		// 		rateDelta: 20000,
+		// 		rateLimit: 5,
+
+		// 		connectionTimeout: 10 * 1000,
+		// 		greetingTimeout: 5000,
+		// 		socketTimeout: 10000,
+
+		// 		host: env.EMAIL_SERVER_HOST,
+		// 		port: env.EMAIL_SERVER_PORT,
+		// 		secure: env.EMAIL_SERVER_SECURE,
+
+		// 		auth: {
+		// 			user: env.EMAIL_SERVER_USER,
+		// 			pass: env.EMAIL_SERVER_PASSWORD,
+		// 		},
+		// 	},
+		// 	from: env.EMAIL_FROM,
+		// 	async sendVerificationRequest({ identifier, url, provider }) {
+		// 		const transport = createTransport(provider.server);
+		// 		await transport.sendMail({
+		// 			to: identifier,
+		// 			from: provider.from,
+		// 			subject: "登录链接 - AI Chat Next",
+		// 			html: `<p>点击以下链接登录：</p><p><a href="${url}">${url}</a></p>`,
+		// 		});
+		// 	},
+		// }),
 		/**
 		 * ...add more providers here.
 		 *
@@ -106,11 +147,25 @@ export const authConfig = {
 		verificationTokensTable: verificationTokens,
 	}),
 	callbacks: {
-		session: ({ session, user }) => ({
+		async signIn({ user, account }) {
+			// 确保 credentials 登录时正确处理
+			if (account?.provider === "credentials" && user?.id) {
+				return true;
+			}
+			return true;
+		},
+		async jwt({ token, user }) {
+			// 首次登录时，将用户信息添加到 token
+			if (user) {
+				token.id = user.id;
+			}
+			return token;
+		},
+		session: ({ session, token }) => ({
 			...session,
 			user: {
 				...session.user,
-				id: user.id,
+				id: token.id as string,
 			},
 		}),
 	},
