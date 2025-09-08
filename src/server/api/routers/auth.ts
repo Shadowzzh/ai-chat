@@ -104,7 +104,7 @@ export const authRouter = createTRPCRouter({
 
 		return await ctx.db
 			.update(users)
-			.set({ passwordSetupAutoPrompt: true })
+			.set({ passwordSetupAutoPrompt: false })
 			.where(eq(users.id, session.user.id));
 	}),
 

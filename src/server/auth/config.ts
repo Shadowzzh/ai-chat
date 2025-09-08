@@ -2,11 +2,10 @@ import { DrizzleAdapter } from "@auth/drizzle-adapter";
 import type { DefaultSession, NextAuthConfig } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import GithubProvider from "next-auth/providers/github";
-import Nodemailer from "next-auth/providers/nodemailer";
 import Resend from "next-auth/providers/resend";
 
 import { env } from "@/env";
-import { checkUserPassword, checkUserStatus } from "@/server/api/routers/auth";
+import { checkUserStatus } from "@/server/api/routers/auth";
 import { db } from "@/server/db";
 import {
 	accounts,
@@ -15,7 +14,6 @@ import {
 	verificationTokens,
 } from "@/server/db/schema";
 import bcrypt from "bcryptjs";
-import { createTransport } from "nodemailer";
 
 /**
  * Module augmentation for `next-auth` types. Allows us to add custom properties to the `session`

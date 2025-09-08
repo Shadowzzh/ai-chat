@@ -48,7 +48,7 @@ export const users = createTable("user", (d) => ({
 	image: d.varchar({ length: 255 }),
 	password: d.text(),
 	/** auto prompt for password setup */
-	passwordSetupAutoPrompt: d.boolean().notNull().default(false),
+	passwordSetupAutoPrompt: d.boolean().notNull().default(true),
 }));
 
 export const usersRelations = relations(users, ({ many }) => ({

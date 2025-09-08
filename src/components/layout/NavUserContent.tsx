@@ -9,8 +9,9 @@ import {
 	DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
 import { useSidebar } from "@/components/ui/sidebar";
-import { mergeWithDefaults } from "@/lib/utils";
-import { Bell, CreditCard, LogOut, UserRound } from "lucide-react";
+import { cn, mergeWithDefaults } from "@/lib/utils";
+import { useSetPasswordStore } from "@/stores/auth/useSetPasswordStore";
+import { LockKeyhole, LogOut } from "lucide-react";
 import { signOut, useSession } from "next-auth/react";
 
 const defaultUserData = {
@@ -20,6 +21,8 @@ const defaultUserData = {
 };
 
 export function NavUserContent() {
+	const { setIsOpen } = useSetPasswordStore();
+
 	const { isMobile } = useSidebar();
 	const { data: session } = useSession();
 
@@ -48,21 +51,19 @@ export function NavUserContent() {
 			</DropdownMenuLabel>
 			<DropdownMenuSeparator />
 			<DropdownMenuGroup>
-				<DropdownMenuItem>
-					<UserRound />
-					账户
-				</DropdownMenuItem>
-				<DropdownMenuItem>
-					<CreditCard />
-					账单
-				</DropdownMenuItem>
-				<DropdownMenuItem>
-					<Bell />
-					通知
+				<DropdownMenuItem
+					className={cn("cursor-pointer")}
+					onClick={() => setIsOpen(true)}
+				>
+					<LockKeyhole />
+					设置密码
 				</DropdownMenuItem>
 			</DropdownMenuGroup>
 			<DropdownMenuSeparator />
-			<DropdownMenuItem onClick={() => signOut({ redirectTo: "/login" })}>
+			<DropdownMenuItem
+				className={cn("cursor-pointer")}
+				onClick={() => signOut({ redirectTo: "/login" })}
+			>
 				<LogOut />
 				登出
 			</DropdownMenuItem>

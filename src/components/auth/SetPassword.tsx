@@ -13,30 +13,42 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { validatePassword } from "@/lib/validation";
+import { useSetPasswordStore } from "@/stores/auth/useSetPasswordStore";
 import { api } from "@/trpc/react";
 import { Loader2Icon } from "lucide-react";
 import { useSession } from "next-auth/react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
 export const RequirePasswordSetup = () => {
+	const { isOpen: isOpenDialog } = useSetPasswordStore();
+
 	const session = useSession();
 	const user = session.data?.user;
 
-	// if user set passwordSetupAutoPrompt, do not show set password dialog
-	if (user?.passwordSetupAutoPrompt === true) {
-		return null;
-	}
+	const isOpen = useMemo(() => {
+		if (isOpenDialog !== null) return isOpenDialog;
+		if (user?.passwordSet) return false;
 
-	if (user?.passwordSet === false) {
-		return <SetPassword />;
-	}
-	return null;
+		return Boolean(user?.passwordSetupAutoPrompt);
+	}, [isOpenDialog, user]);
+
+	return (
+		<SetPassword
+			passwordSetupAutoPrompt={user?.passwordSetupAutoPrompt}
+			isOpen={isOpen}
+		/>
+	);
 };
 
-export const SetPassword = () => {
+export const SetPassword = (props: {
+	isOpen: boolean | null;
+	passwordSetupAutoPrompt?: boolean;
+}) => {
+	const { isOpen, passwordSetupAutoPrompt } = props;
+
 	const [password, setPassword] = useState("");
-	const [isOpen, setIsOpen] = useState(true);
+	const { setIsOpen } = useSetPasswordStore();
 
 	const { mutate: setPasswordMutation, isPending } =
 		api.auth.setPassword.useMutation({
@@ -70,13 +82,23 @@ export const SetPassword = () => {
 	const handleNextTime = (e: React.FormEvent) => {
 		e.preventDefault();
 		setIsOpen(false);
-		setPasswordSetupAutoPrompt();
+
+		if (passwordSetupAutoPrompt === true) {
+			setPasswordSetupAutoPrompt();
+		}
 	};
 
 	return (
-		<Dialog open={isOpen} onOpenChange={setIsOpen}>
-			<form>
-				<DialogContent className="ring-4 ring-neutral-200/80 sm:max-w-md">
+		<Dialog open={isOpen ?? undefined} onOpenChange={setIsOpen}>
+			<form onSubmit={handleSubmit}>
+				<DialogContent
+					className="ring-4 ring-neutral-200/80 sm:max-w-md"
+					onKeyDown={(e) => {
+						if (e.key === "Enter" && !e.shiftKey && !isPending) {
+							handleSubmit(e);
+						}
+					}}
+				>
 					<DialogHeader>
 						<DialogTitle>设置密码</DialogTitle>
 						<DialogDescription>
