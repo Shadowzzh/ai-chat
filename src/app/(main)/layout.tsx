@@ -1,3 +1,4 @@
+import { RequirePasswordSetup } from "@/components/auth/SetPassword";
 import { AppSidebar } from "@/components/layout/AppSidebar";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
@@ -16,6 +17,7 @@ export default function MainLayout({
 				} as React.CSSProperties
 			}
 		>
+			<RequirePasswordSetup />
 			<AppSidebar />
 			<SidebarInset>
 				<SiteHeader />

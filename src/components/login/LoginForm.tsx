@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { validateEmail, validatePassword } from "@/lib/validation";
 import { useLogin } from "@/stores/auth/useLogin";
+import bcrypt from "bcryptjs";
 import { Github, Loader2Icon } from "lucide-react";
 import { signIn } from "next-auth/react";
 import Link from "next/link";
@@ -85,7 +86,7 @@ export function LoginWithPassword({
 										const newPassword = e.target.value;
 										setPassword(newPassword);
 									}}
-									autoComplete="email"
+									autoComplete="current-password"
 									required
 								/>
 							</div>

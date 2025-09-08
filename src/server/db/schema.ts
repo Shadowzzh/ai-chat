@@ -47,6 +47,8 @@ export const users = createTable("user", (d) => ({
 		.default(sql`CURRENT_TIMESTAMP`),
 	image: d.varchar({ length: 255 }),
 	password: d.text(),
+	/** auto prompt for password setup */
+	passwordSetupAutoPrompt: d.boolean().notNull().default(false),
 }));
 
 export const usersRelations = relations(users, ({ many }) => ({

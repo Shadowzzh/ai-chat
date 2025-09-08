@@ -5,7 +5,6 @@ export const runtime = "nodejs";
 
 export default auth((req) => {
 	const isLoggedIn = !!req.auth;
-	console.log("🚀 ~ req.auth:", req.auth);
 
 	const isOnMainRoute = req.nextUrl.pathname.startsWith("/(main)");
 	const isOnRoot = req.nextUrl.pathname === "/";

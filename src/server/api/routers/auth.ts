@@ -1,6 +1,28 @@
 import { createTRPCRouter, publicProcedure } from "@/server/api/trpc";
+import type { db as dbType } from "@/server/db";
 import { users } from "@/server/db/schema";
+import bcrypt from "bcryptjs";
+import { eq } from "drizzle-orm";
 import z from "zod";
+
+export async function checkUserPassword(db: typeof dbType, userId: string) {
+	const user = await db.query.users.findFirst({
+		where: (users, { eq }) => eq(users.id, userId),
+	});
+
+	return Boolean(user?.password);
+}
+
+export async function checkUserStatus(db: typeof dbType, userId: string) {
+	const user = await db.query.users.findFirst({
+		where: (users, { eq }) => eq(users.id, userId),
+	});
+
+	return {
+		passwordSet: Boolean(user?.password),
+		passwordSetupAutoPrompt: Boolean(user?.passwordSetupAutoPrompt),
+	};
+}
 
 const registerSchema = z.object({
 	email: z.string().email("请输入有效的邮箱地址"),
@@ -9,6 +31,10 @@ const registerSchema = z.object({
 
 const checkUserSchema = z.object({
 	email: z.string().email(),
+});
+
+const passwordSchema = z.object({
+	password: z.string().min(6, "密码至少需要6个字符"),
 });
 
 export const authRouter = createTRPCRouter({
@@ -70,5 +96,38 @@ export const authRouter = createTRPCRouter({
 			});
 
 			return user;
+		}),
+
+	deferPasswordSetup: publicProcedure.mutation(async ({ ctx }) => {
+		const session = ctx.session;
+		if (!session?.user?.id) throw new Error("未登录或用户信息缺失");
+
+		return await ctx.db
+			.update(users)
+			.set({ passwordSetupAutoPrompt: true })
+			.where(eq(users.id, session.user.id));
+	}),
+
+	getPasswordStatus: publicProcedure.query(async ({ ctx }) => {
+		const session = ctx.session;
+		if (!session?.user?.id) throw new Error("未登录或用户信息缺失");
+
+		return await checkUserPassword(ctx.db, session.user.id);
+	}),
+
+	setPassword: publicProcedure
+		.input(passwordSchema)
+		.mutation(async ({ ctx, input }) => {
+			const session = ctx.session;
+			if (!session?.user?.id) throw new Error("未登录或用户信息缺失");
+
+			const saltRounds = 10;
+			const hashedPassword = await bcrypt.hash(input.password, saltRounds);
+
+			const target = await ctx.db
+				.update(users)
+				.set({ password: hashedPassword })
+				.where(eq(users.id, session.user.id));
+			return target;
 		}),
 });

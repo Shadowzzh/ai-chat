@@ -91,7 +91,6 @@ export function usePopupAuth() {
 
 			// try to access the popup's URL
 			const popupUrl = popup.location.href;
-			console.log("🚀 ~ handlePopupAuth ~ popupUrl:", popupUrl);
 
 			// check if there is an error in the URL
 			if (popupUrl.includes("/api/auth/signin?error=")) {

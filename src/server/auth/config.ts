@@ -6,6 +6,7 @@ import Nodemailer from "next-auth/providers/nodemailer";
 import Resend from "next-auth/providers/resend";
 
 import { env } from "@/env";
+import { checkUserPassword, checkUserStatus } from "@/server/api/routers/auth";
 import { db } from "@/server/db";
 import {
 	accounts,
@@ -26,6 +27,9 @@ declare module "next-auth" {
 	interface Session extends DefaultSession {
 		user: {
 			id: string;
+			passwordSet: boolean;
+			/**  */
+			passwordSetupAutoPrompt: boolean;
 			// ...other properties
 			// role: UserRole;
 		} & DefaultSession["user"];
@@ -74,13 +78,11 @@ export const authConfig = {
 					where: (users, { eq }) =>
 						eq(users.email, credentials.email as string),
 				});
-				console.log("🚀 ~ authorize ~ user:", user);
 
 				if (!user || !user.password) {
 					return null;
 				}
 
-				// 使用 bcrypt 比较明文密码与数据库中的哈希密码
 				const isPasswordValid = await bcrypt.compare(
 					credentials.password as string,
 					user.password,
@@ -95,6 +97,7 @@ export const authConfig = {
 					email: user.email,
 					name: user.name,
 					image: user.image,
+					passwordSet: Boolean(user.password),
 				};
 			},
 		}),
@@ -148,25 +151,40 @@ export const authConfig = {
 	}),
 	callbacks: {
 		async signIn({ user, account }) {
-			// 确保 credentials 登录时正确处理
 			if (account?.provider === "credentials" && user?.id) {
 				return true;
 			}
 			return true;
 		},
 		async jwt({ token, user }) {
-			// 首次登录时，将用户信息添加到 token
 			if (user) {
 				token.id = user.id;
 			}
 			return token;
 		},
-		session: ({ session, token }) => ({
-			...session,
-			user: {
-				...session.user,
-				id: token.id as string,
-			},
-		}),
+		async session({ session, token }) {
+			if (token.id) {
+				const res = await checkUserStatus(db, token.id as string);
+
+				return {
+					...session,
+					user: {
+						...session.user,
+						id: token.id as string,
+						...res,
+					},
+				};
+			}
+
+			return {
+				...session,
+				user: {
+					...session.user,
+					id: token.id as string,
+					passwordSet: false,
+					passwordSetupAutoPrompt: false,
+				},
+			};
+		},
 	},
 } satisfies NextAuthConfig;
