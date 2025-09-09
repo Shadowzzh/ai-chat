@@ -1,3 +1,4 @@
+import Logo from "@/assets/logo.svg";
 import { NavMain } from "@/components/layout/NavMain";
 import { NavSecondary } from "@/components/layout/NavSecondary";
 import { NavUser } from "@/components/layout/NavUser";
@@ -10,7 +11,8 @@ import {
 	SidebarMenuButton,
 	SidebarMenuItem,
 } from "@/components/ui/sidebar";
-import { Building2 } from "lucide-react";
+import { cn } from "@/lib/utils";
+import Image from "next/image";
 import Link from "next/link";
 import type * as React from "react";
 
@@ -19,16 +21,18 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 		<Sidebar collapsible="icon" {...props}>
 			<SidebarHeader>
 				<SidebarMenu>
-					<SidebarMenuItem>
-						<SidebarMenuButton
+					<SidebarMenuItem className={cn("flex items-center gap-2")}>
+						{/* <SidebarMenuButton
 							asChild
 							className="data-[slot=sidebar-menu-button]:!p-1.5"
-						>
-							<Link href="#">
-								<Building2 className="!size-5" />
-								<span className="font-semibold text-base">Acme Inc.</span>
-							</Link>
-						</SidebarMenuButton>
+						> */}
+						<Image
+							className={cn("w-8", "object-contain")}
+							src={Logo}
+							alt="logo"
+						/>
+						<span className="font-semibold text-base">Gen Image.</span>
+						{/* </SidebarMenuButton> */}
 					</SidebarMenuItem>
 				</SidebarMenu>
 			</SidebarHeader>

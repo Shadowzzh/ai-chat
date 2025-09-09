@@ -9,23 +9,23 @@ import {
 	SidebarMenuItem,
 } from "@/components/ui/sidebar";
 
-const items = [
-	{
-		title: "设置",
-		url: "#",
-		icon: Settings,
-	},
-	{
-		title: "获取帮助",
-		url: "#",
-		icon: HelpCircle,
-	},
-	{
-		title: "搜索",
-		url: "#",
-		icon: Search,
-	},
-];
+// const items = [
+// {
+// 	title: "设置",
+// 	url: "#",
+// 	icon: Settings,
+// },
+// {
+// 	title: "获取帮助",
+// 	url: "#",
+// 	icon: HelpCircle,
+// },
+// {
+// 	title: "搜索",
+// 	url: "#",
+// 	icon: Search,
+// },
+// ];
 
 export function NavSecondary({
 	...props
@@ -33,7 +33,7 @@ export function NavSecondary({
 	return (
 		<SidebarGroup {...props}>
 			<SidebarGroupContent>
-				<SidebarMenu>
+				{/* <SidebarMenu>
 					{items.map((item) => (
 						<SidebarMenuItem key={item.title}>
 							<SidebarMenuButton asChild>
@@ -44,7 +44,7 @@ export function NavSecondary({
 							</SidebarMenuButton>
 						</SidebarMenuItem>
 					))}
-				</SidebarMenu>
+				</SidebarMenu> */}
 			</SidebarGroupContent>
 		</SidebarGroup>
 	);
