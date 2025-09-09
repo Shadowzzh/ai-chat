@@ -7,34 +7,25 @@ import {
 	SidebarContent,
 	SidebarFooter,
 	SidebarHeader,
-	SidebarMenu,
-	SidebarMenuButton,
-	SidebarMenuItem,
 } from "@/components/ui/sidebar";
 import { cn } from "@/lib/utils";
 import Image from "next/image";
-import Link from "next/link";
 import type * as React from "react";
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 	return (
 		<Sidebar collapsible="icon" {...props}>
-			<SidebarHeader>
-				<SidebarMenu>
-					<SidebarMenuItem className={cn("flex items-center gap-2")}>
-						{/* <SidebarMenuButton
-							asChild
-							className="data-[slot=sidebar-menu-button]:!p-1.5"
-						> */}
-						<Image
-							className={cn("w-8", "object-contain")}
-							src={Logo}
-							alt="logo"
-						/>
-						<span className="font-semibold text-base">Gen Image.</span>
-						{/* </SidebarMenuButton> */}
-					</SidebarMenuItem>
-				</SidebarMenu>
+			<SidebarHeader
+				className={cn(
+					"flex h-12 flex-row items-center gap-2",
+					"overflow-hidden",
+				)}
+			>
+				<Image className={cn("w-8", "object-contain")} src={Logo} alt="logo" />
+
+				<span className={cn("font-semibold text-base", " whitespace-nowrap")}>
+					Gen Image.
+				</span>
 			</SidebarHeader>
 
 			<SidebarContent>
