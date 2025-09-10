@@ -23,6 +23,7 @@ export const env = createEnv({
 		GITHUB_SECRET: z.string(),
 		GOOGLE_CLIENT_ID: z.string(),
 		GOOGLE_CLIENT_SECRET: z.string(),
+		GOOGLE_GENERATIVE_AI_API_KEY: z.string(),
 
 		EMAIL_SERVER_HOST: z.string(),
 		EMAIL_SERVER_PORT: z.string().transform(Number),
@@ -63,6 +64,7 @@ export const env = createEnv({
 		GITHUB_SECRET: process.env.GITHUB_SECRET,
 		GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID,
 		GOOGLE_CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET,
+		GOOGLE_GENERATIVE_AI_API_KEY: process.env.GOOGLE_GENERATIVE_AI_API_KEY,
 
 		EMAIL_SERVER_HOST: process.env.EMAIL_SERVER_HOST,
 		EMAIL_SERVER_PORT: process.env.EMAIL_SERVER_PORT,

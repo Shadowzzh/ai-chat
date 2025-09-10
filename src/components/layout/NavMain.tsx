@@ -51,9 +51,9 @@ export function NavMain() {
 			<SidebarGroupContent className="flex flex-col gap-2">
 				<SidebarMenu>
 					<SidebarMenuItem className="flex items-center gap-2">
-						<SidebarMenuButton tooltip="工作台" isActive={true}>
+						<SidebarMenuButton tooltip="对话" isActive={true}>
 							<House />
-							<span>工作台</span>
+							<span className="font-normal">对话</span>
 						</SidebarMenuButton>
 					</SidebarMenuItem>
 				</SidebarMenu>
