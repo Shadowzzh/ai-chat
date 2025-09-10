@@ -23,7 +23,13 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 			>
 				<Image className={cn("w-8", "object-contain")} src={Logo} alt="logo" />
 
-				<span className={cn("font-semibold text-base", " whitespace-nowrap")}>
+				<span
+					className={cn(
+						"font-semibold text-base",
+						" whitespace-nowrap",
+						"group-data-[state=collapsed]:hidden",
+					)}
+				>
 					Gen Image.
 				</span>
 			</SidebarHeader>

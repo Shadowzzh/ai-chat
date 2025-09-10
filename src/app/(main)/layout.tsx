@@ -2,17 +2,23 @@ import { RequirePasswordSetup } from "@/components/auth/SetPassword";
 import { AppSidebar } from "@/components/layout/AppSidebar";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
+import { cookies } from "next/headers";
 
-export default function MainLayout({
+export default async function MainLayout({
 	children,
 }: Readonly<{
 	children: React.ReactNode;
 }>) {
+	const cookieStore = await cookies();
+	const sidebarState = cookieStore.get("sidebar_state");
+	const defaultOpen = sidebarState?.value === "true";
+
 	return (
 		<SidebarProvider
+			defaultOpen={defaultOpen}
 			style={
 				{
-					"--sidebar-width": "calc(var(--spacing) * 72)",
+					"--sidebar-width": "calc(var(--spacing) * 48)",
 					"--header-height": "calc(var(--spacing) * 12)",
 				} as React.CSSProperties
 			}
