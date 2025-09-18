@@ -1,4 +1,4 @@
-import { relations, sql } from "drizzle-orm";
+import { type InferSelectModel, relations, sql } from "drizzle-orm";
 import { index, pgTableCreator, primaryKey } from "drizzle-orm/pg-core";
 import type { AdapterAccount } from "next-auth/adapters";
 
@@ -53,6 +53,7 @@ export const users = createTable("user", (d) => ({
 
 export const usersRelations = relations(users, ({ many }) => ({
 	accounts: many(accounts),
+	conversations: many(conversations),
 }));
 
 export const accounts = createTable(
@@ -109,3 +110,79 @@ export const verificationTokens = createTable(
 	}),
 	(t) => [primaryKey({ columns: [t.identifier, t.token] })],
 );
+
+export const conversations = createTable(
+	"conversation",
+	(d) => ({
+		id: d
+			.varchar({ length: 255 })
+			.primaryKey()
+			.$defaultFn(() => crypto.randomUUID()),
+		userId: d
+			.varchar({ length: 255 })
+			.notNull()
+			.references(() => users.id),
+		title: d.varchar({ length: 500 }).notNull(),
+		createdAt: d
+			.timestamp({ withTimezone: true })
+			.default(sql`CURRENT_TIMESTAMP`)
+			.notNull(),
+		updatedAt: d.timestamp({ withTimezone: true }).$onUpdate(() => new Date()),
+	}),
+	(t) => [
+		index("conversation_user_id_idx").on(t.userId),
+		index("conversation_updated_at_idx").on(t.updatedAt),
+	],
+);
+
+export const conversationsRelations = relations(
+	conversations,
+	({ one, many }) => ({
+		user: one(users, {
+			fields: [conversations.userId],
+			references: [users.id],
+		}),
+		messages: many(messages),
+	}),
+);
+
+export const messages = createTable(
+	"message",
+	(d) => ({
+		id: d
+			.varchar({ length: 255 })
+			.primaryKey()
+			.$defaultFn(() => crypto.randomUUID()),
+		conversationId: d
+			.varchar({ length: 255 })
+			.notNull()
+			.references(() => conversations.id, {
+				onDelete: "cascade",
+			}),
+		role: d.varchar({ length: 20 }).notNull(), // 'user' |'assistant' | 'system'
+		content: d
+			.json("content")
+			.notNull()
+			.$type<{ type: "text"; text: string }[]>(),
+		createdAt: d
+			.timestamp({ withTimezone: true })
+			.default(sql`CURRENT_TIMESTAMP`)
+			.notNull(),
+		updatedAt: d.timestamp({ withTimezone: true }).defaultNow(),
+		metadata: d.json("metadata"),
+	}),
+	(t) => [
+		index("message_conversation_id_idx").on(t.conversationId),
+		index("message_created_at_idx").on(t.createdAt),
+		index("messages_role_idx").on(t.role),
+	],
+);
+
+export type Message = InferSelectModel<typeof messages>;
+
+export const messagesRelations = relations(messages, ({ one }) => ({
+	conversation: one(conversations, {
+		fields: [messages.conversationId],
+		references: [conversations.id],
+	}),
+}));

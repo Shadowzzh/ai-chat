@@ -1,4 +1,5 @@
-import { Button } from "@/components/ui/button";
+"use client";
+
 import {
 	SidebarGroup,
 	SidebarGroupContent,
@@ -7,66 +8,27 @@ import {
 	SidebarMenuItem,
 } from "@/components/ui/sidebar";
 
-import {
-	BarChart3,
-	CirclePlus,
-	Folder,
-	House,
-	LayoutDashboard,
-	List,
-	Mail,
-	Users,
-} from "lucide-react";
+import { Edit } from "lucide-react";
+import { useQueryState } from "nuqs";
 
-const navMain = [
-	{
-		title: "仪表板",
-		url: "#",
-		icon: LayoutDashboard,
-	},
-	{
-		title: "生命周期",
-		url: "#",
-		icon: List,
-	},
-	{
-		title: "分析",
-		url: "#",
-		icon: BarChart3,
-	},
-	{
-		title: "项目",
-		url: "#",
-		icon: Folder,
-	},
-	{
-		title: "团队",
-		url: "#",
-		icon: Users,
-	},
-];
 export function NavMain() {
+	const [_, setConversationId] = useQueryState("conversationId");
+
 	return (
 		<SidebarGroup>
 			<SidebarGroupContent className="flex flex-col gap-2">
 				<SidebarMenu>
 					<SidebarMenuItem className="flex items-center gap-2">
-						<SidebarMenuButton tooltip="对话" isActive={true}>
-							<House />
-							<span className="font-normal">对话</span>
+						<SidebarMenuButton
+							className="cursor-pointer"
+							tooltip="新建对话"
+							onClick={() => setConversationId(null)}
+						>
+							<Edit />
+							<span>新建对话</span>
 						</SidebarMenuButton>
 					</SidebarMenuItem>
 				</SidebarMenu>
-				{/* <SidebarMenu>
-					{navMain.map((item) => (
-						<SidebarMenuItem key={item.title}>
-							<SidebarMenuButton tooltip={item.title}>
-								{item.icon && <item.icon />}
-								<span>{item.title}</span>
-							</SidebarMenuButton>
-						</SidebarMenuItem>
-					))}
-				</SidebarMenu> */}
 			</SidebarGroupContent>
 		</SidebarGroup>
 	);

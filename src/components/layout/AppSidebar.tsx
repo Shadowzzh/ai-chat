@@ -1,6 +1,6 @@
 import Logo from "@/assets/logo.svg";
+import { NavChat } from "@/components/layout/NavChat";
 import { NavMain } from "@/components/layout/NavMain";
-import { NavSecondary } from "@/components/layout/NavSecondary";
 import { NavUser } from "@/components/layout/NavUser";
 import {
 	Sidebar,
@@ -36,8 +36,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 
 			<SidebarContent>
 				<NavMain />
-				{/* <NavDocuments items={data.documesnts} /> */}
-				<NavSecondary className="mt-auto" />
+				<NavChat />
 			</SidebarContent>
 
 			<SidebarFooter>

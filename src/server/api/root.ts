@@ -1,4 +1,5 @@
 import { authRouter } from "@/server/api/routers/auth";
+import { conversationRouter } from "@/server/api/routers/conversation";
 import { postRouter } from "@/server/api/routers/post";
 import { createCallerFactory, createTRPCRouter } from "@/server/api/trpc";
 
@@ -10,6 +11,7 @@ import { createCallerFactory, createTRPCRouter } from "@/server/api/trpc";
 export const appRouter = createTRPCRouter({
 	post: postRouter,
 	auth: authRouter,
+	conversation: conversationRouter,
 });
 
 // export type definition of API

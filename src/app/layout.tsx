@@ -1,5 +1,6 @@
 import "@/styles/globals.css";
 import { Toaster } from "@/components/ui/sonner";
+import { NuqsAdapter } from "nuqs/adapters/next/app";
 
 import type { Metadata } from "next";
 import { SessionProvider } from "next-auth/react";
@@ -25,9 +26,11 @@ export default function RootLayout({
 	return (
 		<html lang="en" className={`${geist.variable}`}>
 			<body>
-				<SessionProvider>
-					<TRPCReactProvider>{children}</TRPCReactProvider>
-				</SessionProvider>
+				<NuqsAdapter>
+					<SessionProvider>
+						<TRPCReactProvider>{children}</TRPCReactProvider>
+					</SessionProvider>
+				</NuqsAdapter>
 				<Toaster />
 			</body>
 		</html>

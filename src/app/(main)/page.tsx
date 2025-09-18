@@ -1,5 +1,4 @@
 import { Assistant } from "@/components/assistant-ui/assistant";
-import { Chat } from "@/components/home/Chat";
 import { cn } from "@/lib/utils";
 
 export default function Page() {

@@ -9,7 +9,6 @@ import { useState } from "react";
 export const Chat = () => {
 	const [input, setInput] = useState("什么是爱");
 	const { messages, sendMessage } = useChat();
-	console.log("🚀 ~ Chat ~ messages:", messages);
 
 	return (
 		<div className="flex flex-col ">

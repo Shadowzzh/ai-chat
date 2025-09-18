@@ -1,3 +1,5 @@
+"use client";
+
 import {
 	ActionBarPrimitive,
 	BranchPickerPrimitive,
@@ -174,6 +176,7 @@ const Composer: FC = () => {
 				<ThreadPrimitive.Empty>
 					<ThreadWelcomeSuggestions />
 				</ThreadPrimitive.Empty>
+
 				<ComposerPrimitive.Root className="aui-composer-root relative flex w-full flex-col rounded-3xl bg-muted px-1 pt-2 dark:border-muted-foreground/15">
 					<ComposerAttachments />
 					<ComposerPrimitive.Input
@@ -218,7 +221,7 @@ const ComposerAction: FC = () => {
 						variant="default"
 						size="icon"
 						className="aui-composer-cancel size-[34px] rounded-full border border-muted-foreground/60 hover:bg-primary/75 dark:border-muted-foreground/90"
-						aria-label="Stop generating"
+						aria-label="停止生成"
 					>
 						<Square className="aui-composer-cancel-icon size-3.5 fill-white dark:fill-black" />
 					</Button>
